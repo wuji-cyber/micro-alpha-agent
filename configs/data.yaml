@@ -1,0 +1,44 @@
+market:
+  exchange: binance_um_futures
+  base_url: "https://data.binance.vision/data/futures/um"
+  interval: "15m"
+  bars_per_day: 96
+  bars_per_year: 35040
+
+download:
+  start_month: "2024-01"
+  end_month: "2026-11"
+  max_concurrency: 24
+  include_funding: true
+  include_metrics: false
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+
+universe:
+  top_n: 60
+  liquidity_lookback_bars: 2880   # 30 days * 96 bars/day (strictly trailing, shifted by 1)
+  rebalance_bars: 672             # Weekly universe refresh (7 days * 96 bars)
+  min_history_bars: 480           # Require 5 full days of history before inclusion
+  min_daily_quote_vol: 5000000.0  # Minimum $5M trailing daily quote volume
+
+splits:
+  train_start: "2024-01-01"
+  train_end: "2025-03-31"
+  val_start: "2025-04-01"
+  val_end: "2025-11-30"
+  holdout_start: "2025-12-01"
+  holdout_end: "2026-11-30"
+
+evaluation:
+  primary_horizon: 4              # 4 * 15m = 1 hour forward open-to-open return
+  decay_horizons: [1, 2, 4, 8, 16, 32]
+  n_quantiles: 5
+  newey_west_lags: 8
+
+backtest:
+  fee_bps_grid: [0.0, 1.0, 2.5, 5.0]
+  primary_fee_bps: 2.5
+  turnover_ema_alpha_grid: [1.0, 0.5, 0.3, 0.15]
+  vol_target_window: 192          # 2 days rolling vol for inverse-vol weighting
+  include_funding_pnl: true
+  max_single_weight: 0.05

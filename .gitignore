@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.env
+data/raw/
+data/processed/
+runs/
+catboost_info/
+*.db
+*.db-journal
+.DS_Store

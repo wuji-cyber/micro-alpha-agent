@@ -1,0 +1,40 @@
+llm:
+  provider: "deepseek"
+  model: "deepseek-chat"
+  base_url: "https://api.deepseek.com"
+  api_key_env: "DEEPSEEK_API_KEY"
+  temperature: 0.7
+  max_tokens: 1200
+  timeout_seconds: 60
+  max_retries: 3
+  # Reference pricing (USD per 1M tokens, update to match current DeepSeek billing)
+  price_input_per_m: 0.27
+  price_cache_hit_per_m: 0.07
+  price_output_per_m: 1.10
+
+ast_guard:
+  max_depth: 6
+  max_nodes: 18
+  max_constants: 3
+  min_window: 2
+  max_window: 288                 # Max 3 days (288 * 15m bars)
+  max_ast_jaccard: 0.75
+
+admission:
+  min_val_rank_ic: 0.012
+  min_val_icir: 0.065             # On 15m panels (23k+ Val bars), per-bar ICIR 0.065 corresponds to NW t-stat ~5+
+  min_oos_retention: 0.60         # val_ic / train_ic >= 0.60 with same sign
+  min_nw_tstat: 3.0
+  max_abs_corr: 0.60              # Strict Train cross-sectional correlation cap vs Zoo
+  max_factor_turnover: 0.85
+
+loop:
+  n_rounds: 150
+  max_repair_attempts: 3
+  memory_top_k_success: 8
+  memory_top_k_failure: 8
+  db_path: "runs/experiments.db"
+  ablation_modes:
+    - "zero_shot"
+    - "feedback_no_guard"
+    - "full_closed_loop"
